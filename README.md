@@ -34,7 +34,7 @@ Basalt is the main engine here ([fork](https://github.com/azjhf-dev/basalt)).
 - **Runtime LoRA** for Basalt (Harness-style adapters): [lora-adapter](https://github.com/azjhf-dev/basalt/tree/lora-adapter).
 - **Inkling 2 Mini** design doc + scaffolding: [inkling2-mini](https://github.com/azjhf-dev/basalt/tree/inkling2-mini)
   (upstream v0.6.0 now runs it natively, including 64-way batching on one 5090).
-- **ERNIE 5.5 Flash port**: [ernie55-flash-port](https://github.com/azjhf-dev/basalt/tree/ernie55-flash-port).
+- **ERNIE 5.5 Flash port**: [ernie55-flash-port](https://github.com/azjhf-dev/basalt/tree/ernie55-flash-port). [Matched peer-cache A/B kit](bench/ernie55-cache-ab/README.md), synthetic replay only; rig run pending.
 - **DeepSeek V4.1 Flash pruned-experts**: [deepseek41-pruned-experts](https://github.com/azjhf-dev/basalt/tree/deepseek41-pruned-experts).
 - **vLLM fork** (FP8 W8A16 for SM120): [vllm @ inkling2-mini-sm120-fp8](https://github.com/azjhf-dev/vllm/tree/inkling2-mini-sm120-fp8).
 - **HyperInkling for Blackwell**: [HyperInkling @ blackwell-sm120](https://github.com/azjhf-dev/HyperInkling/tree/blackwell-sm120).
