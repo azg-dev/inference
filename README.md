@@ -112,3 +112,9 @@ quants below.
 - Forks stay forks: fixes are not sent upstream by default.
 - Nothing here is GPU-tested unless a section says so; most branches are compile/CPU-checked
   and wait on runs on the boxes above.
+
+## Staged inference experiments
+
+- [Shifter on 680M and 780M](docs/shifter-radeon-igpu.md): separate source pins for the two Radeon iGPU paths.
+- [Qwen4 Unbound v1.4 on Basalt](docs/qwen4-unbound-v1.4.md): opt-in single-GPU A/B plan; hardware run pending.
+- [LoopMax source pin](https://github.com/azg-dev/LoopMax/tree/experiment/inference-pin) and [Inkling verifier prototype](https://github.com/azg-dev/basalt/tree/experimental/inkling-loopmax-verifier): host-only planning, no runtime or throughput claim.
