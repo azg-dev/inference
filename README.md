@@ -116,6 +116,7 @@ quants below.
 ## Staged inference experiments
 
 - **Separate PDHyperMix reference, not the custom Qwen4 swarm:** the [3080 short-context branch](https://github.com/azg-dev/PDHyperMix-Strata-gfx906/tree/3080-short-context) and [smoke guide](https://github.com/azg-dev/PDHyperMix-Strata-gfx906/blob/3080-short-context/docs/3080-short-context-smoke.md) document a text-only CUDA-prefill / dual-MI50 HIP-decode test based on the Qwen3.8-Flash-Next IQ3_S reference. `bash -n` and `git diff --check` passed; it has not been built or GPU-tested, so there is no local performance result.
+- **Qwen4-35B-A3B Basalt quant comparison:** [three-way test plan](docs/qwen4-35b-a3b-three-way-basalt-test.md) for ISTA GSQ-RCO IQ3_S, Unsloth UD-IQ4_XS and NVIDIA NVFP4. It fixes temp 0 and matched BF16 projector precision for GGUF image tests. The exact NVIDIA-export-to-Basalt conversion is unverified and blocks that leg; no runs yet.
 - [Shifter on 680M and 780M](docs/shifter-radeon-igpu.md): separate source pins for the two Radeon iGPU paths.
 - [Qwen4 Unbound v1.4 on Basalt](docs/qwen4-unbound-v1.4.md): opt-in single-GPU A/B plan; hardware run pending.
 - [LoopMax source pin](https://github.com/azg-dev/LoopMax/tree/experiment/inference-pin) and [Inkling verifier prototype](https://github.com/azg-dev/basalt/tree/experimental/inkling-loopmax-verifier): host-only planning, no runtime or throughput claim.
