@@ -115,6 +115,13 @@ quants below.
 
 ## Staged inference experiments
 
+- **Sophontic Geometric Reasoner 124M (v1.0.0):** partial CPU-only reproduction of a
+  synthetic MiniBench subset (95 published pairs, 190/190 answers correct and byte-
+  identical to the archive) plus 36 fresh L3 same-family pairs (72/72 correct). A
+  small check across different task families scored 9/14. This is a narrow result,
+  not general-reasoning evidence. No Android or phone speed, memory, or compatibility
+  test was run; the roughly 622 MiB checkpoint is a candidate for device-specific
+  testing, not proof of mobile fit or performance. [Test scope and rerun caveats](docs/sophontic-124m-cpu-reproduction.md); [v1.0.0 release](https://github.com/SophonticAI/Geometric-Reasoner-124M/releases/tag/v1.0.0).
 - **Separate PDHyperMix reference, not the custom Qwen4 swarm:** the [3080 short-context branch](https://github.com/azg-dev/PDHyperMix-Strata-gfx906/tree/3080-short-context) and [smoke guide](https://github.com/azg-dev/PDHyperMix-Strata-gfx906/blob/3080-short-context/docs/3080-short-context-smoke.md) document a text-only CUDA-prefill / dual-MI50 HIP-decode test based on the Qwen3.8-Flash-Next IQ3_S reference. `bash -n` and `git diff --check` passed; it has not been built or GPU-tested, so there is no local performance result.
 - **Qwen4-35B-A3B NVFP4 workflow:** use the [Basalt-native BF16-to-calibrated-NVFP4 workflow](docs/qwen4-35b-a3b-three-way-basalt-test.md#nvfp4-workflow-recommendation) by default. That note records the community-reported NVIDIA ModelOpt repack comparison and keeps the untouched NVIDIA-export route marked unverified, per-model, and subject to benchmarking before adoption. The three-way test plan remains separate from this default workflow.
 - [Shifter on 680M and 780M](docs/shifter-radeon-igpu.md): separate source pins for the two Radeon iGPU paths.
