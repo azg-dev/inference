@@ -116,8 +116,8 @@ quants below.
 ## Staged inference experiments
 
 - **Sophontic Geometric Reasoner 124M (v1.0.0):** partial CPU-only reproduction of a
-  synthetic MiniBench subset (95 published pairs, 190/190 answers correct and byte-
-  identical to the archive) plus 36 fresh L3 same-family pairs (72/72 correct). A
+  synthetic MiniBench subset (95 published pairs, 190/190 answers correct, with outputs
+  byte-identical to the archive) plus 36 fresh L3 same-family pairs (72/72 correct). A
   small check across different task families scored 9/14. This is a narrow result,
   not general-reasoning evidence. No Android or phone speed, memory, or compatibility
   test was run; the roughly 622 MiB checkpoint is a candidate for device-specific
