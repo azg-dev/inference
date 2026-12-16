@@ -115,6 +115,8 @@ quants below.
 
 ## Staged inference experiments
 
+- **Formic V2 Flash (comparison candidate only):** custom `.fe8` weights require Formic Nest; this is not a Basalt pack or support claim. Vendor speed reports differ, and no 5060 Ti or 262K result is verified. [Candidate note](docs/formic-v2-flash-candidate.md), [engine fork](https://github.com/azg-dev/Formic-Nest), [separate model card](https://huggingface.co/Ulycorp/Formic-V2-Flash).
+
 - **Sophontic Geometric Reasoner 124M (v1.0.0):** partial CPU-only reproduction of a
   synthetic MiniBench subset (95 published pairs, 190/190 answers correct, with outputs
   byte-identical to the archive) plus 36 fresh L3 same-family pairs (72/72 correct). A
