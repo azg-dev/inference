@@ -1,44 +1,55 @@
 # DeepSeek 1214 Unix runbook eval (scaffold, not training)
 
 Approved by Ash on Telegram 2026-12-16 ("personal fork to test then cross post
-#inference main repo"). Question: does a short Unix runbook around hosted
-DeepSeek V4.1 Flash 1214 improve ordinary Unix task performance, compared with
-the same model and a one-line prompt? No weight training anywhere: the hosted
-1214 API exposes no weights, and Basalt is inference-only. The scaffold idea
-comes from the ICM Architect video Ash linked (folder/markdown structure as the
-agent's architecture; the video contains no RL).
+#inference main repo"; "Yes sanatize always"). Question: does a short Unix
+runbook around hosted DeepSeek V4.1 Flash 1214 improve ordinary Unix task
+performance, compared with the same model and a one-line prompt? No weight
+training anywhere: the hosted 1214 API exposes no weights, and Basalt is
+inference-only. The scaffold idea comes from the ICM Architect video Ash linked
+(folder/markdown structure as the agent's architecture; the video contains no
+RL).
+
+## Safety: generated shell is never executed
+
+Do not run any version of this eval that executes model-written shell on a
+host: a temp dir, scrubbed env and timeout are not a sandbox. The fork scores
+scripts with a non-executing restricted fixture runner
+(`hillclimb/fixrun.py`): the reply is interpreted against an in-memory virtual
+filesystem - no shell, no subprocess, no network, no host paths - and any
+statement outside a small fixed command subset fails closed. The legacy
+host-shell `exec` check is disabled by default and fail-closed (needs BOTH a
+config flag and an env var; shipped configs keep it off). Fixtures contain no
+offensive content and no executable attack examples.
 
 ## What was built
 
 Personal test fork: [azg-dev/eval-hillclimb-unix1214](https://github.com/azg-dev/eval-hillclimb-unix1214)
 (full history of [azg-dev/eval-hillclimb](https://github.com/azg-dev/eval-hillclimb)
-plus the experiment commit). Design:
+plus the experiment commits). Design:
 
 - Same six tasks under two prompts: plain one-liner vs the one-liner plus a
   general Unix runbook. `max_rounds: 0`: a comparison, not a climb; the climb
   loop stays available by raising `max_rounds`.
-- New deterministic `exec` check type: the reply's bash script runs in a
-  disposable fixture (mktemp sandbox, scrubbed env, 30 s timeout), and the
-  check passes iff the task's `verify.sh` exits 0. Scores the resulting files,
-  not the prose. No LLM grading calls.
+- Deterministic `fixture` checks score the resulting virtual files, not the
+  prose. No LLM grading calls.
 - Train/test 4/2 (seed 42). The runbook carries only general recipes, never
   task answers, so a test-split gain means transfer.
 - Tasks are harmless offline fixtures only: directory tree with exact file
   contents, synthetic log summary, toy git diff + revert, batch rename, awk
-  aggregation, anchored sed edit. No remote administration, no
-  intrusion/exploit/evasion content, no network use.
+  aggregation, anchored sed edit.
 
 ## Status
 
-- Fixtures and checkers are ground-truth validated: all six reference solutions
-  score 1.0 through the same code path the engine uses, and wrong work,
-  timeouts and broken setup all fail cleanly (`tests/test_unix_exec.py`).
-- Mock plumbing runs complete for both configs (12 generation calls each, no
-  grading/editor calls).
+- Fixtures and checkers are ground-truth validated through the restricted
+  runner: all six reference solutions score 1.0 via the engine's code path; 17
+  hostile/unsupported probe scripts all fail closed; wrong work fails; results
+  deterministic (`tests/test_unix_fixtures.py`). Mock plumbing runs complete
+  for both configs (12 generation calls each, no grading/editor calls).
 - **Not yet run against live 1214.** The agent holds no DeepSeek API key (it
-  lives in the dsh harness), and the OpenRouter route
-  (`deepseek/deepseek-v4.1-flash-1214`) is paid. One command per condition once
-  a key is pointed at it; see the fork's EXPERIMENT.md.
+  lives in the dsh harness) and no free API route exists: checked OpenRouter
+  2026-12-16, every DeepSeek V4.1 Flash variant is paid. The no-spend path is
+  Ash running the two configs on his own box with his own key; the key never
+  leaves his machine. See the fork's EXPERIMENT.md for the two commands.
 
 ## How to read the result when it runs
 
