@@ -13,7 +13,7 @@ No Formic V2 Flash run on an RTX 5060 Ti 16 GB or at 262K context was found in t
 - Personal public fork: [azg-dev/Formic-Nest](https://github.com/azg-dev/Formic-Nest)
 - Upstream: [Ulycorp/Formic-Nest](https://github.com/Ulycorp/Formic-Nest), branch `main`
 - Upstream pin: [commit `419d13e5cf1000d551ed4b79184df3ba70e5a61b`](https://github.com/Ulycorp/Formic-Nest/commit/419d13e5cf1000d551ed4b79184df3ba70e5a61b)
-- Fork head after adding a provenance and candidate-status note: `5c293e8ed4840e9f799734dc3f92621ac2cc9a13`
+- Fork head after the provenance and candidate-status notes: `bca0eb062894fe2ba988e974877cac6e5f4e5b7e`
 - The engine source is Apache-2.0. Formic V2 Flash's weights are distributed separately and are not included in the fork.
 
 The upstream repo was created on December 13, 2026. At this check it had 0 stars, one fork (this one), 0 open issues, one listed contributor and no releases. Its README says the engine is still in beta and currently runs on NVIDIA GPUs. These are early-project signals, not proof that the code is unsafe; no security audit was done here.
