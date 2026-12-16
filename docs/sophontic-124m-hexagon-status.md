@@ -1,6 +1,6 @@
 # Sophontic 124M Hexagon benchmark: current status
 
-Status as of December 16, 2026. This note separates the exact device-test target from larger Artificial Analysis comparators.
+Status as of December 16, 2026, 12:54 SGT. This note separates the exact device-test target from larger Artificial Analysis comparators.
 
 ## Exact model under test
 
@@ -16,7 +16,7 @@ Status as of December 16, 2026. This note separates the exact device-test target
 | --- | --- |
 | `haozixu/llama.cpp-npu` custom HTP fork | Pinned fork created from `htp-backend` commit `57e34a34e0293894bd026280875703561c0106ef`. Its documented converter covers some Qwen and Llama models, not this GPT-2-family latent-feedback runtime. No inference run on this path. |
 | Upstream llama.cpp Hexagon backend | Experimental and not shown to test this checkpoint or its five-pass answer path. No inference run on this path. |
-| Qualcomm AI Hub / QNN | The fixed-shape export matched the source CPU runtime on one official MiniBench request to max absolute logit difference `2.29e-5` and returned the same `True` label. The QNN DLC compile completed for a hosted Samsung Galaxy S24 (Snapdragon 8 Gen 3 / Hexagon v75), with FP16 HTP precision requested. Its first compile attempt rejected int64 I/O; the retry used Qualcomm's documented `--truncate_64bit_io` option. The profile-enabled inference attempt failed with a memory-limit error and returned no peak-memory value. A separate real-input job with `compute_unit=npu` is now running on the hosted Galaxy S24; no device output, timing, or peak-memory measurement is available yet. |
+| Qualcomm AI Hub / QNN | The fixed-shape export matched the source CPU runtime on one official MiniBench request to max absolute logit difference `2.29e-5` and returned the same `True` label. The QNN DLC compile completed for a hosted Samsung Galaxy S24 (Snapdragon 8 Gen 3 / Hexagon v75), with FP16 HTP precision requested. Its first compile attempt rejected int64 I/O; the retry used Qualcomm's documented `--truncate_64bit_io` option. The profile-enabled inference attempt failed with a device-memory-limit error and returned no peak-memory value. A separate real-input job was submitted with profiling disabled and `compute_unit=npu`; AI Hub marked it failed with `QNN_COMMON_ERROR_GENERAL`. Its runtime log shows the QNN HTP backend and graph loaded, then graph execution failed after a DMA transport error on the skel side (error 1100). There was no output or timing, so this does not establish a successful full-model Hexagon run. |
 | Local CPU smoke | One request through the official runtime returned `True` in 0.8 seconds on the task host. This is a single CPU smoke check, not a benchmark and not a phone result. |
 
 The fork status and reproducibility gate are in the [testing repo](https://github.com/azg-dev/llama.cpp-npu-sophontic-testing/blob/sophontic-124m-npu-status/benchmarks/sophontic-124m-hexagon-status.md); its [fixed-shape exporter](https://github.com/azg-dev/llama.cpp-npu-sophontic-testing/blob/sophontic-124m-npu-status/benchmarks/export_sophontic_v1.py) checks the release hash and CPU parity. No checkpoint weights are included in the fork.
