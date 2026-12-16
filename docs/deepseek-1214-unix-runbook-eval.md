@@ -16,10 +16,12 @@ host: a temp dir, scrubbed env and timeout are not a sandbox. The fork scores
 scripts with a non-executing restricted fixture runner
 (`hillclimb/fixrun.py`): the reply is interpreted against an in-memory virtual
 filesystem - no shell, no subprocess, no network, no host paths - and any
-statement outside a small fixed command subset fails closed. The legacy
-host-shell `exec` check is disabled by default and fail-closed (needs BOTH a
-config flag and an env var; shipped configs keep it off). Fixtures contain no
-offensive content and no executable attack examples.
+statement outside a small fixed command subset fails closed. Untrusted input
+is bounded (script size, statement/line counts, loop expansion, regex length;
+nested-quantifier patterns rejected). The former host-shell `exec` path is
+removed outright: configs referencing it now error, and revisions of the fork
+older than the removal commit should not be run. Fixtures contain no offensive
+content and no executable attack examples.
 
 ## What was built
 
@@ -47,9 +49,10 @@ plus the experiment commits). Design:
   for both configs (12 generation calls each, no grading/editor calls).
 - **Not yet run against live 1214.** The agent holds no DeepSeek API key (it
   lives in the dsh harness) and no free API route exists: checked OpenRouter
-  2026-12-16, every DeepSeek V4.1 Flash variant is paid. The no-spend path is
-  Ash running the two configs on his own box with his own key; the key never
-  leaves his machine. See the fork's EXPERIMENT.md for the two commands.
+  2026-12-16, every DeepSeek V4.1 Flash variant is paid. Running the two
+  configs spends Ash's own API balance; that is his call, with his key, on his
+  box - the key never leaves his machine. See the fork's EXPERIMENT.md for the
+  two commands.
 
 ## How to read the result when it runs
 
