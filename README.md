@@ -117,6 +117,8 @@ quants below.
 
 ## Staged inference experiments
 
+- **Dual 16 GiB Tesla V100 (NInfer-Volta):** pinned Qwen4 TP2 development with per-rank memory budgeting and host PLE. Design only; no two-card fit or speed claims. [Project log](docs/dual-v100-ninfer-volta.md).
+
 - **Formic V2 Flash (comparison candidate only):** custom `.fe8` weights require Formic Nest; this is not a Basalt pack or support claim. Vendor speed reports differ, and no 5060 Ti or 262K result is verified. [Candidate note](docs/formic-v2-flash-candidate.md), [engine fork](https://github.com/azg-dev/Formic-Nest), [separate model card](https://huggingface.co/Ulycorp/Formic-V2-Flash).
 
 - **Sophontic Geometric Reasoner 124M (v1.0.0):** partial CPU-only reproduction of a
