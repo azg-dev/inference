@@ -16,6 +16,8 @@ RTX 4070 Laptop / Ryzen 9 7940HS: [PolyStrata vs Basalt Ada A/B kit](docs/4070m-
 
 Dec 18 source trials: [Caldera on gfx1100, Radiance on dual MI50, and Basalt v0.7.3 host-KV A/B](docs/infer-trials-2026-12-18.md). Staged and checked offline; no hardware runs.
 
+Dec 19: [Basalt L0xRE-KV-inspired host admission](docs/basalt-l0xre-host-kv-port.md), isolated Qwen4 port project through Jan 19. CPU budget prototype passed tests; no CUDA or rig results yet.
+
 Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
 
 Volta lab reference: [12× V100 SXM2 DeepSeek V4.1 Flash 1214](docs/volta-12x-amplify-reference.md), author-reported only; revisit if low-cost JB power becomes available.
