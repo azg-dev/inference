@@ -1,8 +1,7 @@
 # Custom swarm build: 3080 prefill, dual-MI50 decode, ~1M-token RAM KV pool (design draft)
 
-Status: DESIGN DRAFT, nothing box-tested. This is NOT Strata and is never mirrored to Slack.
-Home: this repo. Substrate dependency: the dual-MI50 Strata bring-up runbook
-(azjhf-dev/Strata fork, docs/mi50-gfx906-bringup.md) - being written in the Strata workstream.
+Status: DESIGN DRAFT, nothing box-tested. Custom project, not a Strata branch or Slack mirror.
+Home: this GitHub hub. The [dual-MI50 bring-up runbook](https://github.com/azg-dev/Strata/blob/mixed-arena-3080-7900xtx/docs/mi50-gfx906-bringup.md) has landed; it is a characterization substrate, not the custom backend or a hardware result. The [matched MI50/5090 rig kit](../bench/qwen4-rig-ab/README.md) is a separate experiment and can supply MI50 baseline data once run.
 
 Target (Ash, 2026-12-10): 3080 10 GB prefills for the dual-MI50 decode rig on cold prompts;
 when prefill is idle the 3080 runs its own decode path. Multi-agent swarm on the
@@ -18,7 +17,7 @@ config) + RTX 3080 10 GB (Ampere), 128 GB DDR4.
               [RTX 3080 10GB]  prefill lane (CUDA / llamAmpere candidate)
                      |  KV pages -> pinned RAM pool
                      v
-   [MI50 gfx906]  [MI50 gfx906]   decode rig (Strata + TheRock ROCm, int8 KV)
+   [MI50 gfx906]  [MI50 gfx906]   custom HIP decode lane (Strata only as bring-up baseline)
         16 GB        16 GB        layer/expert split across the pair
                      |
         [Threadripper 1920X, 128 GB DDR4]
@@ -29,76 +28,41 @@ config) + RTX 3080 10 GB (Ampere), 128 GB DDR4.
 
 ## KV budget: does 1M tokens fit in 128 GB?
 
-Per-token KV size for Qwen4-35B-A3B-class models in Strata's int8 KV:
+**Dec 18 design correction.** The old estimate of ~46 GiB per 1M was for a different, dense-style layer/head geometry and does not apply here. At [Strata `q4_lite` v0.2.29](https://github.com/Niko1221/Strata/blob/v0.2.29/docs/QWEN4_35B.md#5-not-yet) only 10 of 40 layers keep full attention K/V, with 2 KV heads of width 256. `INT8 K/V + FP16 scale per 64 elements` gives 10 × 2 × 2 × 256 = 10,240 bytes of values plus 320 bytes of scales = **10,560 bytes/token**. That is just attention K/V. An example 128-wide pooled QSA index at one FP32 entry per coordinate per four tokens adds ~1,280 bytes/token across ten layers where that representation is used. See [pinned index allocation code](https://github.com/Niko1221/Strata/blob/v0.2.29/engine/src/q4lite/q4_attn.cu); full index/tail buffers and rounding are backend-specific, so this is a sizing example, not a serialization layout.
 
-- Model dims (verify against the actual pack's config.json at bring-up; Qwen4-35B-A3B is
-  Qwen3-30B-A3B-family): 48 layers, 4 KV heads (GQA), head_dim 128.
-- Per token: 48 layers x 2 (K+V) x 4 heads x 128 = 49,152 elements.
-- int8 KV (Strata's paged-KV default on this path): ~48 KB/token.
-- 1M tokens: ~46 GiB. 2M tokens: ~92 GiB.
+| Aggregate occupied tokens | INT8 K/V + scales | With example pooled QSA index |
+|---|---:|---:|
+| 32,768 | 0.32 GiB | 0.36 GiB |
+| 131,072 | 1.29 GiB | 1.45 GiB |
+| 262,144 | 2.58 GiB | 2.89 GiB |
+| 1,000,000 | 9.83 GiB | 11.03 GiB |
+| 1,048,576 | 10.31 GiB | 11.56 GiB |
 
-Budget at 1M aggregate tokens on the 128 GB box:
-- KV pool (RAM-resident): ~46 GiB
-- Engine + model staging + block cache + OS + orchestrator: leaves ~70 GiB headroom.
-- So 1M fits comfortably; ~2M is the practical ceiling with headroom tight.
+Additional budget: per-sequence recurrent/conv state, full QSA state and last-token boundary, copies across engines, rounded pages and allocator metadata, quantized model/PLE and expert staging, client/router, OS, scratch and genuinely free RAM. Measure these at idle and under load alongside GPU-free bytes and page-fault/pinned allocation counters. Capacity in host RAM is plausible; this is not proof of comfortable 1M residency under real load, and not a 2M ceiling. Keep authoritative historical pages pageable at first and use a **bounded pinned staging ring**. Two 4,096-token staging buffers cost ~92.5 MiB for the example KV+index payload only; do not pin the whole pool or assume one pinned pointer is recognized by both runtimes. Cap real pinned bytes from measurements, not `MemTotal`.
 
-Cross-check with the one working reference (QEngine swarm, r/LocalLLaMA/comments/1yeu0pt,
-2x 3090, 16 workers, 1160 tok/s aggregate): they report 2M FP8 KV tokens per 22.9 GB
-pinned RAM per card, with the GPU holding only a 1.4 GB KV index + 750 MB block cache.
-Their per-token figure implies a smaller model or MLA-style compression; our 48 KB/token
-int8 figure is derived from model dims, so trust ours for Qwen4-35B and verify on the box.
-What transfers from QEngine: the architecture (RAM pool + GPU-resident index/cache,
-paged eviction), the routing (LiteLLM least-busy + warm-prefix), hot-swap specialists,
-vision encoder RAM-resident. Packs do not transfer: QEngine 1.7.1 is NVIDIA-only
-(github.com/bpx03/QEngine/blob/main/docs/hardware.md) and gfx906 isn't on it anyway.
+QEngine inspiration: [community swarm](https://www.reddit.com/r/LocalLLaMA/comments/1yeu0pt/) used a host KV pool, GPU hot cache and warm-prefix routing. Reuse the idea, not the reported memory multiplier or CUDA pack, and not a compatibility claim with Vega 20. The [H100 → MI300X experiment](https://www.neureality.ai/one-model-two-gpu-vendors-disaggregated-inference-from-h100-to-mi300x/) demonstrates a different, CPU-staged cross-vendor path on newer GPUs and a modified vLLM connector. It is precedent for a first host-staged proof, not software support for this Ampere/Vega hybrid model.
 
-## Prefill preemption model (dual-role 3080)
+## Prefill scheduling and 3080's idle decode lane
 
-Priority order on the 3080:
-1. Cold-prompt prefill for the MI50 rig (interrupts its own decode lane).
-2. Idle-time own decode path (small model, e.g. the Qwen3.8-Flash-Next IQ3_S setup in
-   docs/3080.md, or Inkling 2 Mini on llamAmpere --preset 10ink).
+1. First measure a cold and a warm **HIP-only** baseline (fixed model/quant/workload). Cold work routed to the same MI50 engine is a safe v0. The 3080 can decode its own small model independently during v0, but a different model warming a prompt cannot reduce the target model's prefill or provide usable state.
+2. Once handoff works, use one priority scheduler on the 3080. For cold prefill, admit at most one chunk job at a time, with a per-request queue deadline, memory reservation and cancel token. Stop admitting idle decode work when the prefill queue becomes nonempty. Existing decode yields only after a committed token/window and only if its state can really be checkpointed/resumed. If that isn't supported, finish or reject bounded idle requests; do not cancel user sessions as preemption. Serialize residency changes until measured. Bound pause by measured safe chunk time plus checkpoint/spill/reload cost. One long full-prompt job is not a meaningful bound.
+3. Benchmark 512/1,024/2,048-token chunks first at safe memory limits, report queue delay separately from work, track time to next token on the idle decode lane, and switch only when `queue + CUDA prefill + export/copy + HIP import + first decode` beats HIP-only cold TTFT. Include near-saturation and cold model reload; do not multiply one published tok/s rate by the target prompt size and call it a latency guarantee. Reserve space for both models or count unload/reload in the tradeoff. Start with no speculative drafts across the boundary.
 
-Preemption mechanics to design (next sessions):
-- Prefill job queue fed by the router; decode lane checkpoints at token boundaries.
-- Worst-case decode pause = one prefill job (~seconds at 3080 prefill rates for a
-  35B-class prompt; the 900-1200 tok/s community figure for IQ3_XXS on DDR5 is the ballpark,
-  our DDR4 box will be slower).
-- Prefill KV output must land in the shared RAM pool in the layout the MI50 side reads -
-  this is the hard part, below.
+## Transport: admitted state, not GPU pointers
 
-## Cross-vendor KV handoff CUDA -> HIP (research-grade)
+Use a same-host CPU-staged interface first, with independent per-runtime bounded buffers and completion events. CUDA publishes a committed snapshot only after the D2H copy completes; the CPU validates it, then HIP copies into inactive staging and publishes state to the chosen decoder only when the entire import completes. GPU cache block IDs, GPU pointers, allocator metadata and CUDA/HIP events don't belong in the wire representation. No P2P, RDMA or cross-runtime zero-copy assumption at this stage.
 
-Nothing ships this today. Two candidate paths, in order of realism:
-
-A. Avoid the handoff: 3080 prefills a SMALL prefill model whose only job is to warm the
-   prompt, and the MI50 rig re-prefills the big model itself. MI50 prefill is weak
-   (~620-750 tok/s thread figure), so this only wins if cold-prompt latency doesn't matter.
-   Dead simple, no new code. Likely v0.
-
-B. True handoff via the RAM pool: 3080 runs the SAME model + SAME quant as the MI50 rig,
-   writes paged int8 KV into pinned RAM, MI50 Strata ingests it. Hard constraints:
-   - Identical model + quant + KV layout on both sides (int8 paged KV must be
-     byte-compatible between Strata's CUDA and HIP backends - needs source audit).
-   - A session-import path on the MI50 side (Strata refuses cross-backend session restore
-     today; this is fork work).
-   - If layouts differ, a CPU-side repack stage in the orchestrator (adds latency, still
-     beats re-prefill at scale).
+- Freeze one exact weight/quant/converter and tokenizer/template revision, RoPE/positions, KV scales and group size/layout, offsets, endianness, logical sequence/layer IDs and token prefix hash. Use a versioned, bounded CPU manifest and canonical byte arrays. Identical INT8 labels alone are not compatibility.
+- A Qwen4 transfer needs attention K/V, QSA index/tail or a proved exact rebuild, per-layer GDN recurrent state, convolution history, logical positions and the data needed to compute the first decode token exactly once. A prefix with the last token not fed must not import as fully fed. The [pinned engine interface](https://github.com/Niko1221/Strata/blob/v0.2.29/engine/src/q4lite/q4_engine.hpp) distinguishes these states; stock checkpoint/restore is not a portable import contract.
+- Stage contract tests: CPU envelope with truncated/mismatched/checksum-invalid data rejected; same runtime export/import and 1/4/32-step greedy parity with one short text fixture; CUDA→host→HIP on the same model, fixed short prompts and compare to HIP-only output/state before expanding. If a section differs, regenerate on matching hardware or explicitly repack and test it; never silently ignore it. If import fails, fall back to HIP-only prefill and account for elapsed time. Only then try 4K, 32K, 128K and multi-agent loads, with memory and timing traces.
 
 ## Routing
 
-- LiteLLM proxy, least-busy + warm-prefix (QEngine-proven pattern).
-- Per-agent KV regions in the RAM pool; agents pin to warm regions.
-- Swarm target: 4-8 concurrent agents at 128-256K each fits the 1M budget; 2M aggregate
-  at tighter per-agent caps if the headroom math holds on the box.
+Keep an engine-neutral local router. Route warm requests to their current trusted session if model, template and prefix match. Cold requests initially go HIP-only; use CUDA prefill after the handoff passes benchmarks and a bounded queue has room. Use least-busy measured load, not GPU count; a timeout or buffer limit routes to the baseline. Keep separate session namespaces and validate actual prefix hash before reuse. Budget ~1M as **aggregate** occupancy and reserve output headroom; e.g. four 256K-cap slots or eight 128K-cap slots can sum to ~1M capacity, but do not promise all filled/active, and idle retained prefixes count against RAM. Measure per-stream TTFT, cold/warm handoff bytes and active slots separately from total configured occupancy.
 
 ## Critical dependency: Qwen4-35B thinking fix (Strata #9245)
 
-ANY Qwen4-35B-A3B serving in this build must carry the fix applied in the Strata fork
-(azjhf-dev/Strata commit 23a08eb1a, 2026-12-11): run config "qwen4_strict_thinking": true
-PLUS args "--eos-ids", "248046". Without both, long thinking turns die mid-thought on
-<|endoftext|> 248044 with an empty reply. Full note: docs/strata-qwen4-thinking-eos-9245.md.
-If the custom build grows its own server later, port the same guard.
+When enabling thinking on the affected Strata Qwen4-35B profile, use the documented #9245 fix: `qwen4_strict_thinking: true` and `--eos-ids 248046`. The affected profile could terminate on `<|endoftext|>` (248044) with an empty answer; see the [fork note](strata-qwen4-thinking-eos-9245.md). For the eventual custom server, verify the exact tokenizer/template and test terminators rather than copying IDs to a different pack. The initial handoff experiment is greedy, text-only and thinking off.
 
 ## Open questions
 
@@ -106,13 +70,12 @@ If the custom build grows its own server later, port the same guard.
    THIS box? (M1 runbook + Ash's validation.)
 2. KV layout byte-compatibility between Strata CUDA and HIP int8 paged KV (source audit).
 3. 3080 prefill tok/s for a 35B-class model on 10 GB + DDR4 spill (community figure is for
-   Qwen3.8-Flash; 35B prefill on 10 GB may be too slow to be worth it - alternative is
-   path A above).
+   Qwen3.8-Flash; 35B prefill on 10 GB may be too slow to beat the HIP-only baseline).
 4. Threadripper 1920X PCIe lane budget: 2x MI50 + 3080 = 3 cards; check bifurcation and
    slot power.
 
-## Next steps
+## Next gates
 
-- Wait for M1 runbook (Strata fork) - it is the substrate.
-- Source audit: Strata int8 paged-KV layout, CUDA vs HIP (question 2).
-- llamAmpere v0.8 --preset 10ink eval for the 3080 idle decode path.
+- M1 runbook is present; actual stock-VBIOS dual-MI50 measurements and exact local PCIe enumeration are the gate. Obtain short no-draft cold/warm baseline without changing loaner firmware or host drivers.
+- Choose one supported portable source lane for the 3080; verify exact weights and state geometry before implementing export/import. Start with the CPU envelope and same-backend two-process parity test, then compare CUDA-to-HIP against the baseline. No physical tests were performed in this design session.
+- Idle decode remains its own optional lane; characterize it separately before enabling scheduler preemption. This project remains a paced custom build, not a deployment of a Strata service.
