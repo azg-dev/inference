@@ -23,3 +23,10 @@ Use the same pack hash, NVFP4 KV, and GPU/build/settings. A vs B is `--kv-reside
 ## Matched Qwen4 rig A/B: dual MI50 vs one 5090
 
 [Runbook and collector](../bench/qwen4-rig-ab/README.md): one pinned Strata q4_lite source, the same IQ3_XXS trunk and Q8_0 PLE, INT8 KV and drafting off. Run 1/4/8, capturing aggregate/per-stream throughput, TTFT, context occupancy and wall power. Separate from the Basalt host-KV experiment, with no changes to production Basalt or the MI50 cards. Patch-apply and loopback fixtures verified; hardware runs pending.
+
+### Community dual-MI50 input review, not deployment
+
+- [omgraae/strata-gfx906-qwen4](https://github.com/omgraae/strata-gfx906-qwen4) had 2 stars at the check. The sample configuration and systemd unit expose `0.0.0.0:8080` with no API key. Do not deploy that recipe. Its guide names a Strata base but the clone example does not pin it. The existing matched kit instead pins Strata v0.2.29's peeled commit and the exact patch hash, uses loopback only, and does not install a system service.
+- [LianHe-BI/dual-mi50-strata-x99](https://github.com/LianHe-BI/dual-mi50-strata-x99) had 21 stars. Its `x99-api-tap` binds `0.0.0.0:3000` and forwards credentials unchanged to its upstream New API service; the tap's credential lookup labels the request and does not establish authorization. No live authentication test was performed. Its full host installer changes sysctls, journald and services and introduces a manual binary without a repository-provided checksum. Do not run it for this A/B or repeat its hardware modifications on borrowed devices.
+
+Both repositories are MIT and remain reference-only, not forked. Performance and context claims in those repositories are **author-reported** on different configurations. These are not results from the matched kit or proof of fit on another pair of 16 GiB cards.

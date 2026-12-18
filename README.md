@@ -16,6 +16,8 @@ RTX 4070 Laptop / Ryzen 9 7940HS: [PolyStrata vs Basalt Ada A/B kit](docs/4070m-
 
 Dec 18 source trials: [Caldera on gfx1100, Radiance on dual MI50, and Basalt v0.7.3 host-KV A/B](docs/infer-trials-2026-12-18.md). Staged and checked offline; no hardware runs.
 
+Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
+
 ## RTX 5090 + RTX 5060 Ti
 
 Basalt is the main engine here ([fork](https://github.com/azjhf-dev/basalt)).
