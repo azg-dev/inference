@@ -18,6 +18,8 @@ Dec 18 source trials: [Caldera on gfx1100, Radiance on dual MI50, and Basalt v0.
 
 Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
 
+Volta lab reference: [12× V100 SXM2 DeepSeek V4.1 Flash 1214](docs/volta-12x-amplify-reference.md), author-reported only; revisit if low-cost JB power becomes available.
+
 ## RTX 5090 + RTX 5060 Ti
 
 Basalt is the main engine here ([fork](https://github.com/azjhf-dev/basalt)).
