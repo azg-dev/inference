@@ -19,3 +19,7 @@ The [pinned table](https://github.com/yassinsolim/caldera/blob/bbeae31928bf82994
 ## Basalt: compare one thing at a time
 
 Use the same pack hash, NVFP4 KV, and GPU/build/settings. A vs B is `--kv-resident 0` vs `20480`, not v0.6.2 vs v0.7.3. For 32K/262K/512K, stage 1/4/16 then 32 clients with speculation off before repeating qualified cells with DFlash2. A queued client is not an active decoder. Shared-pool admission and per-card/host allocation logs decide fit; no promise of full concurrent 32×512K. Track host RSS and pinning separately, PCIe RX/TX, per-stream decode, and p95 TTFT. Keep SSE chunk gaps separate from real p95 token ITL, which is N/A without token timestamps. Upstream [#2081](https://github.com/jesdga95/basalt/issues/2081) is fixed for its reproduced dual-5060 Ti setup, not proof of coverage for the reasons stable remains at 0.6.2.
+
+## Matched Qwen4 rig A/B: dual MI50 vs one 5090
+
+[Runbook and collector](../bench/qwen4-rig-ab/README.md): one pinned Strata q4_lite source, the same IQ3_XXS trunk and Q8_0 PLE, INT8 KV and drafting off. Run 1/4/8, capturing aggregate/per-stream throughput, TTFT, context occupancy and wall power. Separate from the Basalt host-KV experiment, with no changes to production Basalt or the MI50 cards. Patch-apply and loopback fixtures verified; hardware runs pending.
