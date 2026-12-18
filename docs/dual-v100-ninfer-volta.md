@@ -12,3 +12,9 @@
 [Read-only inventory and transfer estimator](https://github.com/azg-dev/ninfer-volta/blob/8334b529297085eb63069cfa885074ec3706fb49/tools/dual_v100/ple_inventory.py), with [proof and limits](https://github.com/azg-dev/ninfer-volta/blob/8334b529297085eb63069cfa885074ec3706fb49/docs/dual-v100-16gb/README.md). Six CPU fixture tests passed. The diagnostic reports paged NF4 bytes assigned to each device on the existing TP2 route, compact host table rows, and decoded BF16 bytes under two candidate transfer schemes. It reads only the entry metadata, not tensor data. Non-PLE model allocations are not included.
 
 The upstream local rank workers are separate processes, so a per-rank host table would duplicate memory. The next fixture will check the single-owner handoff and both consumers' completion before reusing a window. No host PLE runtime support, CUDA build, full-model fit, or V100 benchmark is claimed.
+
+## 2026-12-18: CPU host PLE handoff fixture
+
+[Reference fixture](https://github.com/azg-dev/ninfer-volta/blob/706d228cb47f8a4d9f2ea503c1b2c8eb6fbd129d/tools/dual_v100/ple_handoff.py) and [tests and limits](https://github.com/azg-dev/ninfer-volta/blob/706d228cb47f8a4d9f2ea503c1b2c8eb6fbd129d/docs/dual-v100-16gb/README.md). Five handoff tests and the six inventory tests pass on CPU. One producer computes each live position; both simulated ranks see the same BF16 words and exact positive-zero padding. The fixture checks both-rank retirement, stale generations and cancellation before slot reuse. No actual cross-process transfer, host-table integration, CUDA build or fit claim.
+
+A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_never_expected_to_run_multiple_coding_agents_on/) is a useful dual-SXM2 comparison, not NInfer validation. Its [peer transfer proposal](https://github.com/chris83-dev/lapilli-v100/pull/30) keeps pinned-host handoffs as baseline and treats peer transfer as optional and hardware-qualified.
