@@ -18,6 +18,8 @@ Dec 18 source trials: [Caldera on gfx1100, Radiance on dual MI50, and Basalt v0.
 
 Dec 19: [Basalt L0xRE-KV-inspired host admission](docs/basalt-l0xre-host-kv-port.md), isolated Qwen4 port project through Jan 19. CPU budget prototype passed tests; no CUDA or rig results yet.
 
+Dec 19: [Basalt switch and A/B: v0.6.2 QFN vs v0.9.0 Nano](docs/basalt-qfn-nano-switch-ab.md). Isolated pins, rollback and CPU-tested latency probe; rig validation pending.
+
 Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
 
 Volta lab reference: [12× V100 SXM2 DeepSeek V4.1 Flash 1214](docs/volta-12x-amplify-reference.md), author-reported only; revisit if low-cost JB power becomes available.
