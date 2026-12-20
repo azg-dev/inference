@@ -22,6 +22,8 @@ Dec 19: [Basalt switch and A/B: v0.6.2 QFN vs v0.9.0 Nano](docs/basalt-qfn-nano-
 
 Dec 21: [Glimmer and Nano on one RTX 5090 (k3s)](docs/basalt-k3s-glimmer-nano-swap.md). Single-pod sequential swap kit; offline checks passed, GPU and k3s run pending.
 
+Dec 21: [Glimmer 1.5 Basalt vs llama.cpp, 262K first](docs/glimmer-basalt-llamacpp-long-context.md). One 5090, independent 512K gates; hardware checks pending.
+
 Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
 
 Volta lab reference: [12× V100 SXM2 DeepSeek V4.1 Flash 1214](docs/volta-12x-amplify-reference.md), author-reported only; revisit if low-cost JB power becomes available.

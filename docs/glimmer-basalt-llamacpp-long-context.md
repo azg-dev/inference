@@ -1,0 +1,8 @@
+# Muse Glimmer 1.5: Basalt vs llama.cpp, 262K first
+
+[Personal Basalt fork runbook and test kit](https://github.com/azg-dev/basalt/blob/experiment/glimmer-basalt-llamacpp-long-context/experiments/glimmer-basalt-llamacpp-long-context/README.md), commit `2bf88a61feff4698d354b2d26640068cd6dcce38`.
+
+- Historical reference: the exact [RTX 3090 Windows Glimmer Turbo v0.3.0](https://github.com/ApatheticMioz/glimmer-turbo-win/releases/tag/v0.3.0) settings, source pins and Meta GGUF hashes. Retain it as a reference, not a 5090 binary.
+- Same 5090: Basalt v0.10.0 NVFP4/INT8 KV vs stock CUDA llama.cpp b13522 Meta Q4_K/Q8_0. The latter has public 5090 data at 32K, **not** 262K or 512K validation. Different native quants, templates and draft paths are disclosed; this compares stacks. One slot, one engine at a time, same fixtures, draft-off first, draft-on separately.
+- Start at a 262,144 cap with at least 250,000 actual prompt tokens. Promote to a 524,288 cap only after both arms in that lane pass independent full-answer and fit checks. Recheck 512K allocation and verify at least 500,000 actual prompt tokens with the same independent gates. Record per-arm TTFT, optional server timing/draft figures, sampled VRAM/RAM, correctness and failure cause; latency is not coding TTCR.
+- 12 offline checks passed, including tagged Basalt config parsing and synthetic client/gate failures. No image or CUDA binary built, no weights/API/GPU/guest run, and no 512K fit or speed claim. [Glimmer/Nano k3s swap](basalt-k3s-glimmer-nano-swap.md) and [QFN/Nano A/B](basalt-qfn-nano-switch-ab.md) are separate and unchanged.
