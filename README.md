@@ -24,6 +24,8 @@ Dec 21: [Glimmer and Nano on one RTX 5090 (k3s)](docs/basalt-k3s-glimmer-nano-sw
 
 Dec 21: [Glimmer 1.5 Basalt vs llama.cpp on Linux, 262K first](docs/glimmer-basalt-llamacpp-long-context.md). One 5090, independent 512K gates; hardware checks pending.
 
+Dec 21: [Three-stack cold-context test: XTX Strata QFN vs XTX Pyroclast Nano vs 5090 Basalt Glimmer](bench/glimmer-qfn-nano-three-stack/README.md). 262K target, smoke and fit gates; Pyroclast held for provenance and isolation. No hardware runs.
+
 Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
 
 Volta lab reference: [12× V100 SXM2 DeepSeek V4.1 Flash 1214](docs/volta-12x-amplify-reference.md), author-reported only; revisit if low-cost JB power becomes available.

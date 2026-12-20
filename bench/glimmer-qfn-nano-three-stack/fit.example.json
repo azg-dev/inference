@@ -1,0 +1,9 @@
+{
+  "receipt_id": "",
+  "one_gpu_verified": false,
+  "no_swap_or_disk_paging": false,
+  "expected_placement": false,
+  "complete_telemetry": false,
+  "min_vram_free_mib": null,
+  "evidence_ref": ""
+}

@@ -1,0 +1,35 @@
+{
+  "qfn-strata-xtx": {
+    "engine": "Strata v0.2.9 / 0.1.55",
+    "revision": "c62d5e3a15b40ea51c96aae9e8d36928965f53ab",
+    "os": "linux",
+    "gpu": "RX 7900 XTX",
+    "weights": "ISTA-DASLab/Qwen3.8-Flash-Next-GSQ-RCO-GGUF IQ3_S",
+    "weights_revision": "ed59f92082b1e93c0e96d60a8b11aab089b52f09",
+    "target_sha256": ["4c1eb2ceb4915e1192f4f386021897bde56a97f40a0bb78bb86465e0f7d2aca3", "316b46f3a2dbd68c900f43136ab9449f9dcc3725dfd8c794847c204bc161e113"],
+    "placement": "one GPU, accounted host experts, no swap or disk paging"
+  },
+  "nano-pyroclast-xtx": {
+    "engine": "Pyroclast source snapshot (no release)",
+    "revision": "a7445c29c3703cec928816f316411032536f0ae2",
+    "os": "windows",
+    "gpu": "RX 7900 XTX",
+    "weights": "reported NemoChonk Nano Preview modified community MXFP4_MOE/Q8_0 GGUF",
+    "weights_revision": null,
+    "target_sha256": null,
+    "reported_api_model": "NemoChonk-Nano-95B-A7B-Preview-Uncensored-MXFP4_MOE",
+    "placement": "one GPU, accounted page-locked host experts, no swap or disk paging",
+    "status": "held: release, build and benchmark artifact provenance unverified"
+  },
+  "glimmer-basalt-5090": {
+    "engine": "Basalt v0.10.0",
+    "revision": "a4cfc94f798402d9895a55a68fdd3fafcc6ec429",
+    "os": "linux",
+    "gpu": "RTX 5090",
+    "weights": "jesdga/Muse-Glimmer-1.5-Basalt NVFP4",
+    "weights_revision": "cc9927ff66a17699b784c3840ca2537e61a841d3",
+    "target_sha256": ["81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e"],
+    "reported_api_model": "glimmer-three-stack-lab",
+    "placement": "one GPU, no model weights offload or paging"
+  }
+}

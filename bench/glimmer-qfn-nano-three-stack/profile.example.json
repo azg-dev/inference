@@ -1,0 +1,16 @@
+{
+  "arm": "glimmer-basalt-5090",
+  "revision": "a4cfc94f798402d9895a55a68fdd3fafcc6ec429",
+  "target_sha256": ["81e22de281e86879333edc91f5a0b1c9e0bbd98c58f9a6da013921260cab385e"],
+  "draft_sha256": null,
+  "binary_sha256": "",
+  "gpu": "RTX 5090",
+  "os": "linux",
+  "rig_id": "",
+  "settings_id": "",
+  "local_preflight_passed": false,
+  "effective_context": 16384,
+  "slots": 1,
+  "draft": "off",
+  "model_id": "glimmer-three-stack-lab"
+}
