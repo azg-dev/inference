@@ -22,3 +22,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-19: per-rank VRAM ledger
 
 [Manual ledger and test notes](https://github.com/azg-dev/ninfer-volta/blob/ef5dc65232daa74a762947a1b4f0ae6c661e42e7/docs/dual-v100-16gb/README.md#2026-12-19-manual-per-rank-vram-ledger). Startup and serving are budgeted separately on each device, no pooling, and an unknown allocation remains unknown. Five new CPU tests passed, 16 total. This is arithmetic on supplied figures, not an engine memory dump or fit check. Next: connect the accounting to NInfer's materialization and capacity plans.
+
+## 2026-12-20: offline NInfer report adapter
+
+[Report adapter and evidence limits](https://github.com/azg-dev/ninfer-volta/blob/2cd1a51c318d867b2e926af7ee96dd3381ec1cbf/docs/dual-v100-16gb/README.md#2026-12-20-bring-existing-engine-reports-into-the-memory-review). Four synthetic CPU tests passed, 20 total. The tool extracts separate rank allocations, startup budget and a post-load free-memory sample from a saved server report. It does not treat overlapping counters as disjoint or substitute post-load free memory for the pre-load budget. No real report, CUDA build or fit check.
