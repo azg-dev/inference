@@ -1,0 +1,6 @@
+{
+  "image_sha256": "",
+  "review_protocol": "blind-v1",
+  "ratings": {"framing": 0, "shape_depth": 0, "light_shadow": 0, "separation": 0},
+  "stage_times_s": {"initial_local": null, "qa_wait_and_review": null, "local_revision": null, "render_and_validate": null}
+}
