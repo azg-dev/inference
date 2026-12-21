@@ -26,3 +26,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-20: offline NInfer report adapter
 
 [Report adapter and evidence limits](https://github.com/azg-dev/ninfer-volta/blob/2cd1a51c318d867b2e926af7ee96dd3381ec1cbf/docs/dual-v100-16gb/README.md#2026-12-20-bring-existing-engine-reports-into-the-memory-review). Four synthetic CPU tests passed, 20 total. The tool extracts separate rank allocations, startup budget and a post-load free-memory sample from a saved server report. It does not treat overlapping counters as disjoint or substitute post-load free memory for the pre-load budget. No real report, CUDA build or fit check.
+
+## 2026-12-21: two-process CPU handoff fixture
+
+[Fixture evidence](https://github.com/azg-dev/ninfer-volta/commit/df517820f9414f3bdc09f498104497384dc8ac9d): two separate local CPU workers returned byte-exact BF16 fixture windows over pipes across two generations, and one acknowledgement alone could not release an occupied slot. All 21 CPU tests passed. This is test transport and producer bookkeeping, not the NInfer worker protocol or GPU validation.
