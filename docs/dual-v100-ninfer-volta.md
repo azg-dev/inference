@@ -30,3 +30,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-21: two-process CPU handoff fixture
 
 [Fixture evidence](https://github.com/azg-dev/ninfer-volta/commit/df517820f9414f3bdc09f498104497384dc8ac9d): two separate local CPU workers returned byte-exact BF16 fixture windows over pipes across two generations, and one acknowledgement alone could not release an occupied slot. All 21 CPU tests passed. This is test transport and producer bookkeeping, not the NInfer worker protocol or GPU validation.
+
+## 2026-12-22: NInfer input sender CPU fixture
+
+[CPU C++ fixture](https://github.com/azg-dev/ninfer-volta/commit/2520a9622c75d3afda26810b701f478f09ce87e1): NInfer’s existing input sender split a shared buffer into bounded chunks for both ranks under simulated backpressure and kept its owner until both transport acknowledgements. Receiver-side storage still needs a separate device-retirement signal. All 21 prior Python tests also passed. No engine receiver, actual model or CUDA run.
