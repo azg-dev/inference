@@ -28,6 +28,8 @@ Dec 21: [Three-stack cold-context test: XTX Strata QFN vs XTX Pyroclast Nano vs 
 
 Dec 21: [One-shot C++ coding and 3D scene visual-QA eval](bench/cpp-one-shot-scene-eval/README.md). Original test fixtures and small editable-camera preview; offline checks passed, no model runs.
 
+Dec 22: [Muse Glimmer 1.5: Unsloth Studio vs Basalt on one RTX 5090](bench/muse-glimmer-studio-ab/README.md). GPU results pending.
+
 Own-host voice client: [Hermes Gadget SDK / Waveshare 1.75C source evaluation](docs/hermes-gadget-charm-evaluation.md), experimental, hardware unverified.
 
 Volta lab reference: [12× V100 SXM2 DeepSeek V4.1 Flash 1214](docs/volta-12x-amplify-reference.md), author-reported only; revisit if low-cost JB power becomes available.
