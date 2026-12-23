@@ -34,3 +34,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-22: NInfer input sender CPU fixture
 
 [CPU C++ fixture](https://github.com/azg-dev/ninfer-volta/commit/2520a9622c75d3afda26810b701f478f09ce87e1): NInfer’s existing input sender split a shared buffer into bounded chunks for both ranks under simulated backpressure and kept its owner until both transport acknowledgements. Receiver-side storage still needs a separate device-retirement signal. All 21 prior Python tests also passed. No engine receiver, actual model or CUDA run.
+
+## 2026-12-23: CPU receiver contract
+
+[CPU C++ receiver fixture](https://github.com/azg-dev/ninfer-volta/commit/21d426f8bd341f66454627ddc4204aca7610b8e6) validates a preallocated receive buffer for both PLE widths and rejects stale IDs, out-of-order chunks, partial windows and nonzero padding. It uses the NInfer byte codec but is not running in the worker. No GPU build, fit or performance result.
