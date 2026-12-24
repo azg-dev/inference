@@ -38,3 +38,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-23: CPU receiver contract
 
 [CPU C++ receiver fixture](https://github.com/azg-dev/ninfer-volta/commit/21d426f8bd341f66454627ddc4204aca7610b8e6) validates a preallocated receive buffer for both PLE widths and rejects stale IDs, out-of-order chunks, partial windows and nonzero padding. It uses the NInfer byte codec but is not running in the worker. No GPU build, fit or performance result.
+
+## 2026-12-24: offline rank geometry screen
+
+[Metadata-only TP2 shape screen](https://github.com/azg-dev/ninfer-volta/commit/ac2586dd1f262224dfd415296a96e8428f107a86) reports rank counts under EP1 and EP2, flags invalid partition widths, and keeps current device PLE shard parity separate. Four new CPU fixture tests passed, 25 total. No encoded slice, CUDA path or memory fit has been established.
