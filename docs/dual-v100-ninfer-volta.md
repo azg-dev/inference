@@ -42,3 +42,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-24: offline rank geometry screen
 
 [Metadata-only TP2 shape screen](https://github.com/azg-dev/ninfer-volta/commit/ac2586dd1f262224dfd415296a96e8428f107a86) reports rank counts under EP1 and EP2, flags invalid partition widths, and keeps current device PLE shard parity separate. Four new CPU fixture tests passed, 25 total. No encoded slice, CUDA path or memory fit has been established.
+
+## 2026-12-25: NVFP4 shard-byte oracle
+
+[CPU reference](https://github.com/azg-dev/ninfer-volta/commit/73f42aafeadf6131434941eb2402e460fd476eb8) checks row and column slices for both ranks on synthetic NVFP4 bytes. It compares packed codes, swizzled scales and the unchanged matrix scalar against a separate loop-based packer. Three new tests passed, 28 total. The engine materializer, Volta dispatch and GPU fit remain untested.
