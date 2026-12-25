@@ -32,6 +32,15 @@ Sources: [Reddit report](https://www.reddit.com/r/LocalLLaMA/s/PHYcEq2JD6), [ori
 
 Sources: [Reddit report and follow-up](https://www.reddit.com/r/ROCm/s/rC2ZuffFaU), [pinned release and run conditions](https://github.com/Eliovp-BV/paiton-vllm-plugin/releases/tag/deepseek-v41-flash-1214-rdna4-rocm10-vllm029-20261223-r1), [weight pack](https://huggingface.co/EliovpAI/DeepSeek-V4.1-Flash-1214-IQ2-Paiton-RDNA4).
 
+## L0xRE-NEXT v0.2.2: Glimmer 1.5 Low on RTX 30/40/50
+
+**Status: author-reported, unverified.** Sources: [Reddit post and charts](https://www.reddit.com/r/LocalLLM/comments/1yt0jem/3060_is_the_new_3090_92_ts_glimmer_15/), [exact project](https://github.com/seanyourhighness/L0xRE-Runtime), [v0.2.3 release notes](https://github.com/seanyourhighness/L0xRE-Runtime/releases/tag/l0xre-v0.2.3).
+
+- **Decode, short prompts, single user, v0.2.1 → v0.2.2:** RTX 3060 12 GB: 47.8 → 62.3 (prose), 72.4 → 90.2 (code) tok/s; RTX 4090: 130 → 156, 212 → 228; RTX 5090: 170 → 200, 271 → 301. The chart does not show 92, a matched RTX 3090 run, or a matched Basalt run.
+- **Separate prefill and memory:** 83K prompt read on the 3060: 933 → 1,063 tok/s; low-memory setting used 11,175 MiB after that prompt. Neither result shows decode at 83K or fit on a 10 GB card. The separate Qwen4 Low comparison measures divergence from BF16 (mean KLD 0.10511 over 16,376 tokens, 9.94 GiB core excluding its engram), not coding quality or total memory.
+- **v0.2.3 stability update:** no claimed single-user speed increase. The author reports four Glimmer slots on one 3060 at 103 tok/s combined with 12.5K histories each, or 97 combined at 40K each, using the low-memory setting. Long prompts are read serially; RTX 50 archives were not run on a GPU for v0.2.3.
+- **Watch for:** an independent repeat and a matched Basalt comparison at filled context, with cold time-to-first-token, decode rate, and coding correctness reported separately.
+
 ## Maintenance
 
 Append dated, sourced updates for independent reproduction, full receipts that fill a gap, material corrections, or changes to the measured path. Keep author-reported results labeled. Do not put figures in the tested-results matrix without a verified run that supports that exact claim.
