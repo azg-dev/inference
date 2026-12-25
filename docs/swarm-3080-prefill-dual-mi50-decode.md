@@ -1,6 +1,6 @@
 # Custom swarm build: 3080 prefill, dual-MI50 decode, ~1M-token RAM KV pool (design draft)
 
-Status: DESIGN DRAFT, nothing box-tested. Custom project, not a Strata branch or Slack mirror.
+Status: DESIGN DRAFT with a tested CPU envelope fixture, nothing box-tested. Custom project, not a Strata branch or Slack mirror.
 Home: this GitHub hub. The [dual-MI50 bring-up runbook](https://github.com/azg-dev/Strata/blob/mixed-arena-3080-7900xtx/docs/mi50-gfx906-bringup.md) has landed; it is a characterization substrate, not the custom backend or a hardware result. The [matched MI50/5090 rig kit](../bench/qwen4-rig-ab/README.md) is a separate experiment and can supply MI50 baseline data once run.
 
 Target (Ash, 2026-12-10): 3080 10 GB prefills for the dual-MI50 decode rig on cold prompts;
@@ -56,6 +56,13 @@ Use a same-host CPU-staged interface first, with independent per-runtime bounded
 - A Qwen4 transfer needs attention K/V, QSA index/tail or a proved exact rebuild, per-layer GDN recurrent state, convolution history, logical positions and the data needed to compute the first decode token exactly once. A prefix with the last token not fed must not import as fully fed. The [pinned engine interface](https://github.com/Niko1221/Strata/blob/v0.2.29/engine/src/q4lite/q4_engine.hpp) distinguishes these states; stock checkpoint/restore is not a portable import contract.
 - Stage contract tests: CPU envelope with truncated/mismatched/checksum-invalid data rejected; same runtime export/import and 1/4/32-step greedy parity with one short text fixture; CUDA→host→HIP on the same model, fixed short prompts and compare to HIP-only output/state before expanding. If a section differs, regenerate on matching hardware or explicitly repack and test it; never silently ignore it. If import fails, fall back to HIP-only prefill and account for elapsed time. Only then try 4K, 32K, 128K and multi-agent loads, with memory and timing traces.
 
+**Dec 25 CPU milestone.** The [state-envelope fixture](../bench/swarm-state-envelope/README.md)
+validates five explicit state sections, the admission identity, the fully fed boundary, and
+manifest and section checksums before staging. Cancellation suppresses a result even after
+private staging, and a rejected import selects a fresh baseline prefill rather than using
+partial state. Fixed synthetic bytes passed 17 CPU tests, including decoding in a separate
+Python process. The fixture does not serialize real tensors or test CUDA/HIP compatibility.
+
 ## Routing
 
 Keep an engine-neutral local router. Route warm requests to their current trusted session if model, template and prefix match. Cold requests initially go HIP-only; use CUDA prefill after the handoff passes benchmarks and a bounded queue has room. Use least-busy measured load, not GPU count; a timeout or buffer limit routes to the baseline. Keep separate session namespaces and validate actual prefix hash before reuse. Budget ~1M as **aggregate** occupancy and reserve output headroom; e.g. four 256K-cap slots or eight 128K-cap slots can sum to ~1M capacity, but do not promise all filled/active, and idle retained prefixes count against RAM. Measure per-stream TTFT, cold/warm handoff bytes and active slots separately from total configured occupancy.
@@ -77,5 +84,5 @@ When enabling thinking on the affected Strata Qwen4-35B profile, use the documen
 ## Next gates
 
 - M1 runbook is present; actual stock-VBIOS dual-MI50 measurements and exact local PCIe enumeration are the gate. Obtain short no-draft cold/warm baseline without changing loaner firmware or host drivers.
-- Choose one supported portable source lane for the 3080; verify exact weights and state geometry before implementing export/import. Start with the CPU envelope and same-backend two-process parity test, then compare CUDA-to-HIP against the baseline. No physical tests were performed in this design session.
+- Choose one supported portable source lane for the 3080; verify exact weights and state geometry before implementing export/import. The CPU envelope fixture is in place. Next define the actual tensor encoding and the producer and importer adapters for one pinned engine, then run the same-backend two-process 1/4/32-step parity test before comparing CUDA-to-HIP against the baseline. No physical tests were performed in this design session.
 - Idle decode remains its own optional lane; characterize it separately before enabling scheduler preemption. This project remains a paced custom build, not a deployment of a Strata service.
