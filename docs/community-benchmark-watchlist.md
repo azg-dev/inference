@@ -1,6 +1,6 @@
 # Community inference benchmark watchlist
 
-Last screened 2026-12-25. Public entries require at least 100 stars on the exact project repository and two separate occasions of interest in that project. An upstream repository's stars don't qualify an unmerged fork or patch. Passing those gates only qualifies an item for this watchlist. It does not validate a benchmark, and the entries here are separate from tested results. A linked result verifies what was published, not that the run is comparable or that the numbers hold on another rig.
+Last screened 2026-12-25. Active watch rule: a project with at least 100 stars on its exact repository does not need a repeat mention. Below 100 stars, start watching only after two separate occasions of interest in that same project; follow-ups in one discussion count once. A fork or unmerged patch does not inherit the upstream repo's stars. Eligibility is independent of benchmark verification: this page records reported claims, not tested results.
 
 ## Stock Basalt 0.11.0: dual-5090 tensor vs peer
 
@@ -9,6 +9,28 @@ Last screened 2026-12-25. Public entries require at least 100 stars on the exact
 **Watch for:** raw logs and units, exact pack and draft, KV settings, power, configured and occupied context, decode concurrency, and a same-link comparison with one-card and P2P-off controls. Relevance to mixed-card x4 rigs is unverified. No local reproduction was run.
 
 Sources: [original chart](https://www.reddit.com/r/LocalLLM/s/rML9yq2qb6), [stock Basalt repository](https://github.com/jesdga95/basalt), [v0.11.0 GPU modes](https://github.com/jesdga95/basalt/blob/v0.11.0/docs/configuration/gpus.md).
+
+## chonk.cpp v2.4.1: Hy4.1-flash on one 5090
+
+**Reported:** V3sr's v2.4.1 release lists **101.13 cold / 108.32 warm tok/s decode** on one RTX 5090, with **17.53 tok/s** as the same-fork untuned-CPU-offload/no-draft baseline. Cold is a geometric mean of three unseen prompts; warm uses cached experts. Tuned runs use DFly2.1 Q4_K_M draft and the Hy4.1-flash 220B IQ2_M-Q6p pack: 53.25 GiB main file, 33.19 GiB disk-mapped CPU Engram, and about 501 MiB draft separately. No direct NVMe expert reads reported. Different GPU rows came from separate rented hosts. This is not an A/B isolating either the draft or the engine versus stock llama.cpp. No quant-vs-BF16 quality comparison was found for this run.
+
+**Context correction:** **32,768 is the pinned launcher's default for the large-model 32 GB CUDA tier** when no override is supplied. Neither the launch configuration of the exact row nor the lengths of the three cold decode prompts were published in the checked report. The release separately lists **571.8 tok/s PP5.6K**; that is a prompt-processing test, not the context occupied by the 101.13 decode figure. No filled-32K or 262K claim.
+
+**#infer engine review, separate from the benchmark:** Public MIT source derived from llama.cpp, 359 stars and 29 forks at check, GitHub preflight CI runs and pinned tag `v2.4.1` (`654312d0192932a4abcab2043c8fa10ca48a52e4`). The tag has Linux/Windows CUDA/Vulkan binaries with GitHub asset digests and a same-publisher SHA-256 manifest. Read-only inspection of the tag's Linux/Windows installers found release-archive fetching, digest checks before extraction, and replacement of an existing install directory; those checks protect against download corruption, not a compromised publisher. No published GitHub advisory or security policy was shown at check; that is not assurance. Didn't build, install, review all dependencies, or independently establish binary-to-source provenance. **Pass as a source worth tracking and an isolated reproduction candidate, not as a trusted binary, installed engine or production choice.** If pursued later, use a pinned source build or authenticate the release before a least-privilege isolated run. Don't pipe the current branch's installer directly into a shell.
+
+**Watch for:** a complete receipt for the 101.13 row (config, prompt lengths, K/V and exact pack/draft hashes), same-pack no-draft/draft isolation, independent 5090 rerun and comparable quant quality. Recheck release pins and artifacts only if proposing adoption.
+
+Sources: [Reddit report](https://www.reddit.com/r/LocalLLaMA/s/PHYcEq2JD6), [original chart](https://i.redd.it/xsir8xfw5o9i1.png), [v2.4.1 benchmark and assets](https://github.com/V3sr/chonk.cpp/releases/tag/v2.4.1), [pinned launcher](https://github.com/V3sr/chonk.cpp/blob/v2.4.1/chonk_launch.py), [exact-pack model card](https://huggingface.co/V3sr/Hy4.1-flash-chonk-GGUF), [repository](https://github.com/V3sr/chonk.cpp), [security overview](https://github.com/V3sr/chonk.cpp/security).
+
+## Paiton: DeepSeek V4.1 Flash 1214 on dual R9700
+
+**Reported:** Paiton release `deepseek-v41-flash-1214-rdna4-rocm10-vllm029-20261223-r1`: **77.3 tok/s** weighted greedy short-prompt BetterBench 0.6.1 decode (77.54 / 77.09 on two fresh servers), one request at a time, built-in MTP. Two 32 GB R9700s at 300 W each on separate Gen4 x16 root ports, Threadripper 3960X, 256 GB DDR4-2666. The pack mixes 2- and 3-bit expert weights (~2.63 bpw including scales), with nonresident experts computed in host RAM. Separate cold TTFT medians on actual 4,031 / 16,104 / 63,863-token prompts: **2.79 / 7.20 / 23.20 s**; maximum prompt + answer 65,600 tokens. This was not 77 tok/s decode at 64K.
+
+**Boundary:** Author team only. No concurrent requests, prefix cache, image input, or `response_format` in this release; initial weights are about 400 GB. At check, the lower-RAM variant was a follow-up, not a released or measured 128 GB/64 GB config. The optional long-input shortcut changes the computation; don't count its faster TTFT as exact. Release notes disclose rare early PCIe reads in a synthetic transfer test and potential silent output differences. Published quality results were on R9700S; do not silently join them to the exact R9700 performance row. Plugin source and proprietary compiler are distinct; no installation recommended by this entry.
+
+**Watch for:** actual lower-RAM package and tested host configuration, independent same-pack reproduction with full logs, comparable decode at known occupied context, and an upstream fix with regression evidence for the PCIe exchange issue. Track same settings and do not merge results from different engines/quantization.
+
+Sources: [Reddit report and follow-up](https://www.reddit.com/r/ROCm/s/rC2ZuffFaU), [pinned release and run conditions](https://github.com/Eliovp-BV/paiton-vllm-plugin/releases/tag/deepseek-v41-flash-1214-rdna4-rocm10-vllm029-20261223-r1), [weight pack](https://huggingface.co/EliovpAI/DeepSeek-V4.1-Flash-1214-IQ2-Paiton-RDNA4).
 
 ## Maintenance
 
