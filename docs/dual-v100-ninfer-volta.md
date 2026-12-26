@@ -46,3 +46,7 @@ A [separate Lapilli result](https://www.reddit.com/r/v100/comments/1ynl8h6/i_nev
 ## 2026-12-25: NVFP4 shard-byte oracle
 
 [CPU reference](https://github.com/azg-dev/ninfer-volta/commit/73f42aafeadf6131434941eb2402e460fd476eb8) checks row and column slices for both ranks on synthetic NVFP4 bytes. It compares packed codes, swizzled scales and the unchanged matrix scalar against a separate loop-based packer. Three new tests passed, 28 total. The engine materializer, Volta dispatch and GPU fit remain untested.
+
+## 2026-12-26: native NVFP4 copy-plan cross-check
+
+[CPU C++ fixture and Python byte-oracle check](https://github.com/azg-dev/ninfer-volta/commit/60c58a6d4d043ca4d84475bdf0bf24dbbf20315f): the real artifact reader and encoded-copy planner matched exact bytes for a retained tensor, both TP2 ranks on each split axis, and a recomposed 64-row scale-tile seam. The planner rejected an incomplete destination. The build used buffered file I/O only; no runtime materializer, Volta repack, worker integration, CUDA or GPU test ran. The 28 Python unit tests still pass. Next: check collective shapes and lifecycle per rank.
