@@ -41,6 +41,15 @@ Sources: [Reddit report and follow-up](https://www.reddit.com/r/ROCm/s/rC2ZuffFa
 - **v0.2.3 stability update:** no claimed single-user speed increase. The author reports four Glimmer slots on one 3060 at 103 tok/s combined with 12.5K histories each, or 97 combined at 40K each, using the low-memory setting. Long prompts are read serially; RTX 50 archives were not run on a GPU for v0.2.3.
 - **Watch for:** an independent repeat and a matched Basalt comparison at filled context, with cold time-to-first-token, decode rate, and coding correctness reported separately.
 
+## Penny Royal 3.5.0: LeChonk Nano on one RTX PRO 6000 Blackwell
+
+**Status: author-reported, unverified.** Sources: [Reddit post](https://www.reddit.com/r/BlackwellPerformance/s/CrvJumaAWK), [source release](https://github.com/jpezzulli/pennyroyal/releases/tag/pennyroyal-v3.5.0), [qualification overview](https://github.com/jpezzulli/pennyroyal).
+
+- **Measured setup:** one 96 GB RTX PRO 6000 Blackwell, official NemoChonk Nano 95B A7B Preview (MXFP4), MXFP8 expert prefill, B12x sparse attention, native MTP/W4 verification, and FP8 target/draft KV. The 4,453,184-token GPU KV pool is shared; 1,048,576 per request. Nano TP2 was checked in source/CPU only, not measured on dual GPUs.
+- **Different benchmarks:** 891.32 tok/s is aggregate decode at eight clients with a shared 98K warm coding prefix and capped outputs; 227.69 tok/s at one coding client. One million uncached tokens took 82.98s for prefill (84.06s client TTFT) with 3/3 planted keys recovered. This is not decode at a million tokens, or a broad reasoning-quality test at that context.
+- **End-to-end suite:** Nano finished the author's blind-graded sequential suite in 9m19s versus 13m56s for Qwen3.8 Flash-Next, despite lower single-request long-form decode (184.31 vs 208.46 tok/s). Scores and output lengths differ; the models use different tokenizers.
+- **Watch for:** independent repeat; native LeChonk on a 32 GB RTX 5090 with documented VRAM/host RAM, quant, context occupancy and correctness; matched Basalt comparison. A 5090 derivative for Qwen is not a LeChonk port or fit receipt.
+
 ## Maintenance
 
 Append dated, sourced updates for independent reproduction, full receipts that fill a gap, material corrections, or changes to the measured path. Keep author-reported results labeled. Do not put figures in the tested-results matrix without a verified run that supports that exact claim.
