@@ -92,6 +92,10 @@ Basalt is the main engine here ([fork](https://github.com/azjhf-dev/basalt)).
 
 - **Engine comparison for Qwen3.8-27B (dense)**: Hipfire fastest at 8K-64K, Strata second,
   llama.cpp baseline, Avalon not in this race. Full numbers and sources: [docs/gfx1100.md](docs/gfx1100.md).
+- **Pyroclast** ([repo](https://github.com/AlienTekOrigin/Pyroclast)): Rust + HIP engine for RDNA 3, one card, five MoE
+  families (Nano 95B, Qwen4-35B, Glimmer, Flash-Next, DeepSeek V4.1). Developer's own runs on one 7900 XTX: Qwen4 4-bit
+  298 tok/s, 1.90x Avalon, but parity at 32K. Noncommercial licence, Windows first with a community Linux port, no dense
+  27B row, no safety read yet: [docs/gfx1100.md](docs/gfx1100.md#pyroclast-moe-families-not-the-dense-27b-ranking).
 - **Inkling 2 Mini on RDNA3**: launch profile on [lucebox @ rdna3-7900xtx](https://github.com/azjhf-dev/lucebox/tree/rdna3-7900xtx);
   engine leaderboard repo azjhf-dev/inkling2-mini-7900xtx (private, parked pending ROCm-box tests).
 - **Avalon** ([repo](https://github.com/azjhf-dev/Avalon)): Inkling 2 Mini arch + per-head-mask flash
