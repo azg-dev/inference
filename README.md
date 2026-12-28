@@ -69,6 +69,10 @@ Basalt is the main engine here ([fork](https://github.com/azjhf-dev/basalt)).
 - **Qwen3.8-Flash-Next IQ3_S on Strata**: community-proven usable on this exact class of box
   (>40 tok/s bursts with 64 GB DDR4, experts on disk; 8 GB VRAM data points too).
   Numbers and sources: [docs/3080.md](docs/3080.md).
+- **Tundra, a Strata rebuild for Ampere**: prebuilt Linux/Windows builds for `sm_86`/`sm_80` that take plain
+  GGUFs, `--offload ram|nvme` and `--tp`. Every published number is a 3090 24 GB; the 3080 is listed as
+  "compact quant plus RAM offload" with no 10 GB result, and the binaries are not audited here.
+  Same page: [docs/3080.md](docs/3080.md#tundra-a-strata-rebuild-for-ampere-2026-12-26).
 - **Inkling 2 Mini on 10 GB: llamAmpere v0.8 vs atomic-engine head-to-head** - llamAmpere's
   `--preset 10ink` + new 3.7 bpw small-card file is the front-runner (author-measured 86 tok/s
   decode at ~100K prompts on a 3090 Ti capped to 10 GB); the SSD-streaming fork
