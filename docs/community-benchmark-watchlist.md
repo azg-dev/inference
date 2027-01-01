@@ -53,3 +53,46 @@ Sources: [Reddit report and follow-up](https://www.reddit.com/r/ROCm/s/rC2ZuffFa
 ## Maintenance
 
 Append dated, sourced updates for independent reproduction, full receipts that fill a gap, material corrections, or changes to the measured path. Keep author-reported results labeled. Do not put figures in the tested-results matrix without a verified run that supports that exact claim.
+
+## 2027-01-01 screen
+
+Versions moved on all five active sources since the 2026-12-25 screen. Only one produced a
+comparable measured delta; none produced an independent reproduction or a matched Basalt
+comparison.
+
+- **Paiton (dual R9700, DeepSeek 1214): r3 supersedes the r1 row.** Release
+  `deepseek-v41-flash-1214-rdna4-rocm10-vllm029-20261228-r3` (2026-12-27) reports **81 tok/s**
+  decode against r2's 77, "measured both finished images in turn on the same day, two fresh
+  servers each". Prompt reading is unchanged within noise (TTFT between 0.6% below and 1.1%
+  above r2). It also says r3 **starts on a 64 GB RAM machine**, where r1 needed 256 GB. The
+  watched 77.3 tok/s figure is r1 and should be read as superseded, not as the current number.
+  Author-reported, same hardware class, same pack family; still no independent run.
+  Source: https://github.com/Eliovp-BV/paiton-vllm-plugin/releases/tag/deepseek-v41-flash-1214-rdna4-rocm10-vllm029-20261228-r3
+- **Penny Royal 3.5.4 (2026-12-30): cache-recovery fix on the long-context path.** With 192,384
+  tokens in cache it reports a first token in **0.43 s instead of 10.46 s**. The published 3.5.4
+  qualification tables are a different protocol from the watched rows (63.9K prompts, Unbound
+  204.05 tok/s single / 791.37 mean over 8 streams), so the 98K warm aggregate of 891.32 and the
+  1M prefill of 82.98 s are not superseded, only sitting on a path that changed. No native
+  LeChonk port or 5090 fit has appeared; the 96 GB RTX PRO 6000 remains the only measured box.
+  Source: https://github.com/jpezzulli/pennyroyal/releases/tag/pennyroyal-v3.5.4
+- **L0xRE-NEXT v0.3.3 to v0.3.5 (2026-12-30/31): new 4090 and 3060 numbers, a prefill parity fix,
+  still no 5090 row.** v0.3.5 reports hill-climb speed promotions on RTX 4090 and RTX 3060
+  (**823.0 aggregate tok/s at 8 users on qwen4-mid-1m**, **175.0 aggregate at 4 users on
+  glimmer-low**) and a ragged direct-bank hybrid MoE prefill bugfix restoring `d_lp_tok0 = 0.0`
+  parity on qwen4-8gb and qwen4-mid-12gb. v0.3.3 rebuilt V3-Mid-QSA-v2 at 13.55 GB for a clean
+  16 GB desktop fit. No RTX 5090 Glimmer row and no matched Basalt run yet.
+  Source: https://github.com/seanyourhighness/L0xRE-Runtime/releases/tag/l0xre-v0.3.5
+- **chonk.cpp v2.6.0 (2026-12-28): fixes a crash it introduced, does not re-measure the row.**
+  v2.5.0 and v2.5.1 shipped a `GGML_ASSERT` startup crash on `chonk run nemochonk`, fixed in
+  v2.6.0 (#28) and verified on Linux with an RTX 5090. v2.6.0 also adds one-command DeepSeek
+  1214 support and opt-in RAM reuse during NVMe prefill; the new engine flags stay off by
+  default. No new receipt for the watched 101.13 cold / 108.32 warm Hy4.1 row.
+  Source: https://github.com/V3sr/chonk.cpp/releases/tag/v2.6.0
+- **Stock Basalt moved 0.11.0 to 0.12.0 (2026-12-28).** LoRA adapters and control vectors beside
+  the base model, Hy4.1-flash support, Qwen4-35B-A3B about 7% faster on one card, and a Mistral
+  5 Nano long-prompt crash fix. No new dual-5090 tensor-versus-peer chart or receipt, so the
+  watched row still comes from a 0.11.0 chart with no units, concurrency, quant or power labels.
+  Source: https://github.com/jesdga95/basalt/releases/tag/v0.12.0
+
+Still open across the set: an independent reproduction of any active row, a matched Basalt
+comparison at filled context, and a LeChonk Nano fit on a 32 GB 5090.
