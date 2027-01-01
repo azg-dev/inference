@@ -63,6 +63,24 @@ private staging, and a rejected import selects a fresh baseline prefill rather t
 partial state. Fixed synthetic bytes passed 17 CPU tests, including decoding in a separate
 Python process. The fixture does not serialize real tensors or test CUDA/HIP compatibility.
 
+**Jan 1 layout milestone.** The fixture's five sections now have an exact geometry from one
+pinned engine, Strata `v0.2.29` `engine/src/q4lite` (Qwen4-35B-A3B, 30 GatedDeltaNet + 10
+QSA layers): `bench/swarm-state-envelope/layouts.py` derives each section's shape, dtype and
+byte count from that tag's `q4_attn.cu` / `q4_gdn.hpp` arithmetic and rejects a frame whose
+lengths disagree, and its digest replaces the synthetic contract ID. Attention KV is 1,056 B
+per cell per QSA layer (int8 K/V plus one fp16 scale per 64 columns each), 10,560 B per
+token over ten layers, matching the KV budget above; the indexer's pooled keys add 128 B
+per token per layer. One sequence at 262,144 tokens is 2.95 GiB of state without logits,
+and at 1,048,576 tokens 11.62 GiB, of which the fixed 60 MiB recurrent state plus 2.8 MiB
+of convolution history is paid once per sequence regardless of context. Two consequences
+for this design: the v1 envelope caps (1 MiB per section, 4 MiB payload) are 16x below the
+smallest real envelope, so a v2 needs limits from a measured capture; and the page table is
+excluded from the transfer because it is device-local. Everything here is source arithmetic,
+not a measurement: no HIP build of this geometry has been made for gfx906, and no CUDA/HIP
+state has been compared. 22 new CPU tests (39 total) cover the arithmetic, the format and
+context dependence of the digest, and rejection of off-by-one, wrong-format and
+wrong-section-set frames.
+
 ## Routing
 
 Keep an engine-neutral local router. Route warm requests to their current trusted session if model, template and prefix match. Cold requests initially go HIP-only; use CUDA prefill after the handoff passes benchmarks and a bounded queue has room. Use least-busy measured load, not GPU count; a timeout or buffer limit routes to the baseline. Keep separate session namespaces and validate actual prefix hash before reuse. Budget ~1M as **aggregate** occupancy and reserve output headroom; e.g. four 256K-cap slots or eight 128K-cap slots can sum to ~1M capacity, but do not promise all filled/active, and idle retained prefixes count against RAM. Measure per-stream TTFT, cold/warm handoff bytes and active slots separately from total configured occupancy.
@@ -84,5 +102,5 @@ When enabling thinking on the affected Strata Qwen4-35B profile, use the documen
 ## Next gates
 
 - M1 runbook is present; actual stock-VBIOS dual-MI50 measurements and exact local PCIe enumeration are the gate. Obtain short no-draft cold/warm baseline without changing loaner firmware or host drivers.
-- Choose one supported portable source lane for the 3080; verify exact weights and state geometry before implementing export/import. The CPU envelope fixture is in place. Next define the actual tensor encoding and the producer and importer adapters for one pinned engine, then run the same-backend two-process 1/4/32-step parity test before comparing CUDA-to-HIP against the baseline. No physical tests were performed in this design session.
+- Engine lane chosen for the contract: Strata `v0.2.29` q4lite at Qwen4-35B-A3B int8 KV, with the state geometry pinned in `layouts.py`. Remaining before any CUDA-to-HIP step: build the producer and importer adapters that read and write these five sections on one backend, then run the same-backend two-process 1/4/32-step greedy parity test with a short text fixture. The producer must be able to say which sections it cannot regenerate (attention KV for a prefix is recoverable only by replay; the indexer's pooled keys likewise), and the importer must refuse a partially fed prefix. No physical tests were performed in this design session.
 - Idle decode remains its own optional lane; characterize it separately before enabling scheduler preemption. This project remains a paced custom build, not a deployment of a Strata service.
